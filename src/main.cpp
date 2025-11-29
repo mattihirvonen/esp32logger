@@ -60,8 +60,16 @@ void print_diff_us( void );
 #define VE_BAUD 19200 // Victron Energy Smart Shunt
 
 // Create an instance of the HardwareSerial class for Serial 2
-HardwareSerial VEserial(2);
+HardwareSerial SerialVE(2);
 
+//--------------------------------------------------------------
+#include "BluetoothSerial.h"
+
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
+#endif
+
+BluetoothSerial SerialBT;
 //--------------------------------------------------------------
 
 void setup()
@@ -94,8 +102,11 @@ void setup()
     delay(500);
 
   // Start Serial 2 with the defined RX and TX pins and a baud rate of 19200
-  VEserial.begin(VE_BAUD, SERIAL_8N1, RXD2, TXD2);
+  SerialVE.begin(VE_BAUD, SERIAL_8N1, RXD2, TXD2);
   Serial.println("Serial 2 started at 19200 baud rate");
+
+  SerialBT.begin("ESP32test"); //Bluetooth device name
+  Serial.println("The device started, now you can pair it with bluetooth!");
 }
 
 
@@ -159,12 +170,17 @@ void loop()
   while (Serial.available() > 0) {
     // get the byte data from the terminal
     char serData = Serial.read();
-    VEserial.print(serData);
+    SerialVE.print(serData);
+    SerialBT.write(serData);
   }
-  while (VEserial.available() > 0) {
+  while (SerialVE.available() > 0) {
     // get the byte data from the VE Shunt
-    char veData = VEserial.read();
-    Serial.print(veData);
+    char serData = SerialVE.read();
+    Serial.print(serData);
+  }
+  if (SerialBT.available()) {
+    // get the byte data from the BT
+    Serial.write( SerialBT.read() );
   }
 }
 
