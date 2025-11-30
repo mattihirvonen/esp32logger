@@ -175,10 +175,9 @@ void loop()
   }
   while (SerialVE.available() > 0) {
     // get the byte data from the VE Shunt
-    char serData = SerialVE.read();
-    Serial.print(serData);
+    Serial.print( SerialVE.read() );
   }
-  if (SerialBT.available()) {
+  while (SerialBT.available() > 0) {
     // get the byte data from the BT
     Serial.write( SerialBT.read() );
   }
