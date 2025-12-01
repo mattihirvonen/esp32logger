@@ -53,6 +53,8 @@ void Task1code( void * pvParameters );
 void print_diff_us( void );
 
 //--------------------------------------------------------------
+// https://randomnerdtutorials.com/esp32-uart-communication-serial-arduino/
+
 // Define the RX and TX pins for Serial 2
 #define RXD2 16
 #define TXD2 17
@@ -61,8 +63,9 @@ void print_diff_us( void );
 
 // Create an instance of the HardwareSerial class for Serial 2
 HardwareSerial SerialVE(2);
-
 //--------------------------------------------------------------
+// https://www.electronicwings.com/esp32/esp32-bluetooth-getting-started
+
 #include "BluetoothSerial.h"
 
 #if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
@@ -70,6 +73,17 @@ HardwareSerial SerialVE(2);
 #endif
 
 BluetoothSerial SerialBT;
+
+//--------------------------------------------------------------
+// https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/
+#include <WiFi.h>
+
+// Replace the next variables with your WiFi router's SSID/Password combination
+#define SSID      "homeiot"
+#define PASSWORD  "secretpassword"
+
+void wifi_connect2router( const char* ssid, const char* password );
+
 //--------------------------------------------------------------
 
 void setup()
@@ -107,6 +121,11 @@ void setup()
 
   SerialBT.begin("ESP32test"); //Bluetooth device name
   Serial.println("The device started, now you can pair it with bluetooth!");
+
+  wifi_connect2router( SSID, PASSWORD );
+
+//  client.setServer(mqtt_server, 1883);
+//  client.setCallback(callback);
 }
 
 
@@ -202,4 +221,27 @@ void print_diff_us( void )
                     ledstate, ++count, us_diff, us_now / 1000000, us_now % 1000000 );
     #endif
   }
+}
+
+
+// Connect to WiFi router
+void wifi_connect2router( const char *ssid, const char *password )
+{
+  delay(10);
+  // We start by connecting to a WiFi network
+  Serial.println();
+  Serial.print("Connecting to ");
+  Serial.println(ssid);
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("");
+  Serial.println("WiFi connected");
+  Serial.println("IP address: ");
+  Serial.println(WiFi.localIP());
 }
